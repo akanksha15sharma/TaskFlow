@@ -51,6 +51,7 @@ export interface Settings {
   theme: Theme
   workspaceName: string
   defaultTaskView: 'list' | 'board'
+  onboardingComplete: boolean
 }
 
 export interface Workspace {

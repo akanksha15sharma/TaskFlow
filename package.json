@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc -b",
-    "test": "npm run test:data && npm run test:projects && npm run test:tasks && npm run test:kanban && npm run test:layout && npm run test:kanban-ui && npm run test:kanban-sensors && npm run test:dashboard && npm run test:dashboard-charts && npm run test:my-tasks && npm run test:settings && npm run test:review && npm run test:deployment",
+    "test": "npm run test:onboarding && npm run test:data && npm run test:projects && npm run test:tasks && npm run test:kanban && npm run test:layout && npm run test:kanban-ui && npm run test:kanban-sensors && npm run test:dashboard && npm run test:dashboard-charts && npm run test:my-tasks && npm run test:settings && npm run test:review && npm run test:deployment",
     "test:data": "node scripts/test-data.mjs",
     "test:layout": "node scripts/test-layout.mjs",
     "test:projects": "node scripts/test-projects.mjs",
@@ -26,7 +26,8 @@
     "test:review": "node scripts/test-review.mjs",
     "test:deployment": "node scripts/test-deployment.mjs",
     "check:production": "node scripts/check-production.mjs",
-    "verify": "npm test && npm run build && npm run check:production"
+    "verify": "npm test && npm run build && npm run check:production",
+    "test:onboarding": "node scripts/test-onboarding.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -47,5 +48,5 @@
     "typescript": "5.9.3",
     "vite": "8.3.8"
   },
-  "description": "A responsive frontend project management application for placement preparation."
+  "description": "A personal project and task workspace with browser-local persistence."
 }

@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FeedbackMessage, type Feedback } from '@/components/shared/FeedbackMessage'
-import { PlaceholderSection } from '@/components/shared/PlaceholderSection'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { ActivityList } from '@/components/shared/ActivityList'
 import { ProjectActions } from '@/features/projects/ProjectActions'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
@@ -23,7 +23,7 @@ export function ProjectLayout() {
   // Reset page-local forms/feedback when moving between project IDs.
   return project ? <ProjectWorkspace key={project.id} projectId={project.id} /> : <>
     <PageHeader title="Project not found" description="This project may have been deleted, or the address may be incorrect." />
-    <PlaceholderSection title="Return to your projects" description="Choose an existing project or create a new one."><Link className="text-link" to="/projects">Browse Projects</Link></PlaceholderSection>
+    <EmptyState title="Return to your projects" description="Choose an existing project or create a new one."><Link className="text-link" to="/projects">Browse Projects</Link></EmptyState>
   </>
 }
 

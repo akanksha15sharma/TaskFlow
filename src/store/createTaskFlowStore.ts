@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla'
 import type { ActionResult, Activity, Project, ProjectInput, Settings, Task, TaskInput, TaskPatch, Theme, User, UserInput, Workspace } from '@/types/models'
-import { createDemoData } from '@/data/demoData'
+import { createPendingWorkspace, type WorkspaceSetup } from '@/data/personalWorkspace'
 import { applyTheme, readInitialTheme } from '@/lib/theme'
 import { byId, initialsFor, parseWorkspace, validId } from '@/lib/validation'
 import { describeTaskUpdate } from '@/lib/taskDisplay'
@@ -9,6 +9,7 @@ import { browserStorage, loadWorkspace, saveWorkspace, type PersistenceState, ty
 export interface TaskFlowState {
   data: Workspace
   persistence: PersistenceState
+  completeOnboarding: (input: WorkspaceSetup) => ActionResult
   createProject: (input: ProjectInput) => ActionResult<string>
   updateProject: (id: string, patch: Partial<ProjectInput>) => ActionResult
   archiveProject: (id: string) => ActionResult
@@ -28,7 +29,7 @@ export interface TaskFlowState {
   continueWithoutSaving: () => void
   reloadWorkspace: () => void
   replaceWorkspace: (workspace: unknown) => ActionResult
-  resetDemoData: () => void
+  clearWorkspace: () => void
 }
 
 interface StoreOptions {
@@ -65,13 +66,12 @@ export function createTaskFlowStore(options: StoreOptions = {}) {
   const generateId = options.createId ?? (() => crypto.randomUUID())
   const getStorage = options.storage === undefined ? browserStorage : () => options.storage ?? null
   const defaultTheme = options.initialTheme ?? readInitialTheme()
-  const demo = () => parseWorkspace(createDemoData(now(), defaultTheme))
   const loaded = loadWorkspace(getStorage())
-  const initialData = loaded.kind === 'loaded' ? loaded.data : demo()
+  const initialData = loaded.kind === 'loaded' ? loaded.data : createPendingWorkspace(defaultTheme)
   const initialPersistence: PersistenceState = loaded.kind === 'loaded'
     ? { status: 'saved', message: '' }
     : loaded.kind === 'empty'
-      ? saveWorkspace(getStorage(), initialData)
+      ? { status: 'saved', message: '' }
       : { status: loaded.kind, message: loaded.message }
 
   function nextId(data: Workspace): string {
@@ -99,8 +99,9 @@ export function createTaskFlowStore(options: StoreOptions = {}) {
       applyTheme(data.settings.theme)
     }
 
-    function run<T>(operation: (data: Workspace, at: string) => { data: Workspace; value: T }): ActionResult<T> {
+    function run<T>(operation: (data: Workspace, at: string) => { data: Workspace; value: T }, allowPendingSetup = false): ActionResult<T> {
       try {
+        if (!allowPendingSetup && !get().data.settings.onboardingComplete) throw new Error('Set up your profile and workspace first.')
         const result = operation(get().data, now().toISOString())
         commit(result.data)
         return { ok: true, value: result.value }
@@ -112,6 +113,12 @@ export function createTaskFlowStore(options: StoreOptions = {}) {
     return {
       data: initialData,
       persistence: initialPersistence,
+      completeOnboarding: (input) => run((data) => {
+        if (data.settings.onboardingComplete) throw new Error('Your workspace is already set up. Update your profile in Settings.')
+        const id = data.settings.currentUserId
+        const user = { ...data.users[id], name: input.name, initials: initialsFor(input.name), avatarColor: input.avatarColor }
+        return { data: { ...data, users: { ...data.users, [id]: user }, settings: { ...data.settings, workspaceName: input.workspaceName, onboardingComplete: true } }, value: undefined }
+      }, true),
       createProject: (input) => run((data, at) => {
         const id = nextId(data)
         const project: Project = { id, name: input.name, description: input.description ?? '', color: input.color ?? 'indigo', targetDate: input.targetDate ?? null, archivedAt: null, createdAt: at, updatedAt: at }
@@ -189,8 +196,8 @@ export function createTaskFlowStore(options: StoreOptions = {}) {
           set({ persistence: { status: result.kind, message: result.message } })
           return
         }
-        const data = result.kind === 'loaded' ? result.data : demo()
-        set({ data, persistence: result.kind === 'loaded' ? { status: 'saved', message: '' } : saveWorkspace(getStorage(), data) })
+        const data = result.kind === 'loaded' ? result.data : createPendingWorkspace(defaultTheme)
+        set({ data, persistence: { status: 'saved', message: '' } })
         applyTheme(data.settings.theme)
       },
       replaceWorkspace: (workspace) => {
@@ -203,8 +210,10 @@ export function createTaskFlowStore(options: StoreOptions = {}) {
           return { ok: false, error: error instanceof Error ? error.message : 'Invalid workspace.' }
         }
       },
-      resetDemoData: () => {
-        const data = demo()
+      clearWorkspace: () => {
+        const current = get().data
+        const id = current.settings.currentUserId
+        const data = parseWorkspace({ ...current, users: { [id]: current.users[id] }, projects: {}, tasks: {}, activities: {} })
         set({ data, persistence: saveWorkspace(getStorage(), data) })
         applyTheme(data.settings.theme)
       },

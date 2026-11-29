@@ -18,4 +18,10 @@ assert.equal(readFileSync(resolve(dist, 'favicon.svg'), 'utf8'), readFileSync(re
 const assets = readdirSync(resolve(dist, 'assets'))
 assert.ok(assets.some(file => /^DashboardPage-.*\.js$/.test(file)), 'Keep the dashboard/chart code split from the entry.')
 assert.ok(!assets.some(file => file.endsWith('.map')), 'Production source maps should remain disabled.')
+for (const file of assets.filter(file => file.endsWith('.js'))) {
+  const bundle = readFileSync(resolve(dist, 'assets', file), 'utf8')
+  for (const sample of ['Alex Morgan', 'Sam Taylor', 'project-placement', 'Prepare application checklist', 'Reset demo data', 'Frontend demo']) {
+    assert.ok(!bundle.includes(sample), `Test fixtures or obsolete demo copy leaked into ${file}: ${sample}`)
+  }
+}
 console.log(`Production artifact checks passed: ${refs.length} HTML assets resolve, favicon copied, dashboard chunk separate, source maps disabled.`)

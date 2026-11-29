@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { createElement } from 'react'
@@ -9,10 +10,10 @@ let server, factory, Provider, routes, backup, view, Confirmation, download
 const now = () => new Date('2026-11-28T08:00:00.000Z')
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
-  ;({ createTaskFlowStore: factory } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  factory = await loadFixtureStore(server)
   ;({ TaskFlowStoreProvider: Provider } = await server.ssrLoadModule('/src/store/useTaskFlowStore.ts'))
   ;({ appRoutes: routes } = await server.ssrLoadModule('/src/app/router.tsx'))
-  ;({ WorkspaceConfirmation: Confirmation } = await server.ssrLoadModule('/src/features/settings/WorkspaceData.tsx'))
+  ;({ WorkspaceConfirmation: Confirmation } = await server.ssrLoadModule('/src/features/settings/WorkspaceConfirmation.tsx'))
   ;({ downloadWorkspaceBackup: download } = await server.ssrLoadModule('/src/services/workspaceDownload.ts'))
   backup = await server.ssrLoadModule('/src/services/storage.ts')
   view = await server.ssrLoadModule('/src/features/tasks/taskFilters.ts')
@@ -35,7 +36,7 @@ async function render(f, path = '/settings') {
 
 test('settings route renders labeled profile, preference, theme and data controls', async () => {
   const html = await render(fixture())
-  for (const text of ['Display name', 'Avatar color', 'Workspace preferences', 'Workspace name', 'Default project task view', 'Appearance', 'Export JSON', 'Reset demo data', 'Import JSON backup']) assert.ok(html.includes(text), text)
+  for (const text of ['Display name', 'Avatar color', 'Workspace preferences', 'Workspace name', 'Default project task view', 'Appearance', 'Export JSON', 'Clear workspace', 'Import JSON backup']) assert.ok(html.includes(text), text)
   assert.match(html, /id="profile-name"[^>]*value="You"/)
   assert.match(html, /accept=".json,application\/json"/)
   assert.doesNotMatch(html, /will be available|added in a later phase/)
@@ -135,17 +136,24 @@ test('confirmation rendering and candidate validation do not mutate workspace', 
   for (const workspace of [null, candidate]) {
     const html = renderToStaticMarkup(createElement(Confirmation, { workspace, onClose() {}, onConfirm() {} }))
     assert.match(html, /Cancel/); assert.match(html, /cannot be undone/)
-    assert.match(html, workspace ? /Replace workspace/ : /Reset demo data/)
+    assert.match(html, workspace ? /Replace workspace/ : /Clear workspace/)
   }
   assert.equal(f.store.getState().data, before); assert.equal(f.storage.writes, writes)
 })
-test('reset recreates demo records and preferences and persists them', () => {
+test('clear removes work and other profiles while preserving personal preferences', () => {
   const f = fixture()
   ok(f.store.getState().deleteProject('project-placement'))
   ok(f.store.getState().updateSettings({ workspaceName: 'Changed', defaultTaskView: 'board', theme: 'dark' }))
-  f.store.getState().resetDemoData()
-  assert.deepEqual(f.store.getState().data, fixture().store.getState().data)
-  assert.deepEqual(factory(f.options).getState().data, f.store.getState().data)
+  f.store.getState().clearWorkspace()
+  const data = f.store.getState().data
+  assert.deepEqual(data.projects, {})
+  assert.deepEqual(data.tasks, {})
+  assert.deepEqual(data.activities, {})
+  assert.deepEqual(Object.keys(data.users), ['user-you'])
+  assert.equal(data.settings.workspaceName, 'Changed')
+  assert.equal(data.settings.theme, 'dark')
+  assert.equal(data.settings.defaultTaskView, 'board')
+  assert.deepEqual(factory(f.options).getState().data, data)
 })
 test('import and reset surface storage failures while retaining session workspace', () => {
   const f = fixture(), candidate = structuredClone(f.store.getState().data)
@@ -154,7 +162,7 @@ test('import and reset surface storage failures while retaining session workspac
   ok(f.store.getState().replaceWorkspace(candidate))
   assert.equal(f.store.getState().data.settings.workspaceName, 'Session import')
   assert.equal(f.store.getState().persistence.status, 'unsaved')
-  f.store.getState().resetDemoData()
+  f.store.getState().clearWorkspace()
   assert.equal(f.store.getState().persistence.status, 'unsaved')
   f.storage.fail = false
   assert.equal(f.store.getState().retrySave(), true)

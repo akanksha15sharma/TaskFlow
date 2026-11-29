@@ -9,7 +9,8 @@ import { submitTaskDraft, taskDraft, type TaskDraft, type TaskFieldErrors } from
 export function TaskFormDialog({ project, task, initialStatus, onClose, onSaved }: { project: Project; task?: Task; initialStatus?: TaskStatus; onClose: () => void; onSaved: (id: string) => void }) {
   const store = useTaskFlowApi()
   const users = useTaskFlowStore((state) => state.data.users)
-  const [draft, setDraft] = useState(() => taskDraft(task, initialStatus))
+  const currentUserId = useTaskFlowStore((state) => state.data.settings.currentUserId)
+  const [draft, setDraft] = useState(() => taskDraft(task, initialStatus, currentUserId))
   const [errors, setErrors] = useState<TaskFieldErrors>({})
   const [message, setMessage] = useState('')
   const form = useRef<HTMLFormElement>(null)

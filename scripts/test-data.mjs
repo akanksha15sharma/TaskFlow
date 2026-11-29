@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { createServer } from 'vite'
@@ -13,8 +14,8 @@ const NOW = new Date('2026-11-28T12:00:00.000Z')
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
-  ;({ createTaskFlowStore: createStore } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
-  ;({ createDemoData: demo } = await server.ssrLoadModule('/src/data/demoData.ts'))
+  createStore = await loadFixtureStore(server)
+  ;({ createFixtureWorkspace: demo } = await server.ssrLoadModule('/scripts/fixtures/workspace.ts'))
   ;({ parseWorkspace: parse } = await server.ssrLoadModule('/src/lib/validation.ts'))
   ;({ WORKSPACE_STORAGE_KEY: key } = await server.ssrLoadModule('/src/services/storage.ts'))
   selectors = await server.ssrLoadModule('/src/store/selectors.ts')
@@ -55,7 +56,7 @@ test('demo records are realistic, independent, and internally valid', () => {
   assert.equal(second.tasks['task-resume'].title, 'Review resume with a peer')
 })
 
-test('first visit seeds and persists only the versioned domain data', () => {
+test('explicit regression fixture persists only the versioned domain data', () => {
   const { state, storage, data } = setup()
   assert.equal(state().persistence.status, 'saved')
   assert.equal(storage.writes, 1)
@@ -360,10 +361,10 @@ test('temporary mode preserves old data; explicit reset replaces it and enables 
   const id = success(state().createProject({ name: 'Temporary' }))
   assert.equal(state().persistence.status, 'temporary')
   assert.equal(storage.entries.get(key), 'corrupt workspace')
-  state().resetDemoData()
+  state().clearWorkspace()
   assert.equal(state().persistence.status, 'saved')
   assert.equal(data().projects[id], undefined)
-  assert.equal(Object.keys(saved(storage).data.projects).length, 3)
+  assert.equal(Object.keys(saved(storage).data.projects).length, 0)
   success(state().createProject({ name: 'After recovery' }))
   assert.equal(storage.writes, 2)
 })

@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { createElement } from 'react'
@@ -8,7 +9,7 @@ import { createServer } from 'vite'
 let server, factory, Provider, routes, selectors, storageModule, feedback, Panels, loadDashboardRoute
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
-  ;({ createTaskFlowStore: factory } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  factory = await loadFixtureStore(server)
   ;({ TaskFlowStoreProvider: Provider } = await server.ssrLoadModule('/src/store/useTaskFlowStore.ts'))
   ;({ appRoutes: routes } = await server.ssrLoadModule('/src/app/router.tsx'))
   selectors = await server.ssrLoadModule('/src/store/selectors.ts')
@@ -123,7 +124,7 @@ test('both workspace profiles restore edited identity and follow the selected cu
     } finally { page.router.dispose() }
   }
 })
-test('workspace profile escapes imported identity text and reflects workspace replacement and reset', async () => {
+test('workspace profile escapes imported identity text and reflects workspace replacement and clearing', async () => {
   const f = fixture()
   const imported = structuredClone(f.store.getState().data)
   imported.settings.workspaceName = '<Workspace & planning>'
@@ -138,13 +139,14 @@ test('workspace profile escapes imported identity text and reflects workspace re
     assert.ok(profile?.includes('Sam &lt;Taylor&gt;'))
     assert.doesNotMatch(profile, /<Workspace|<Taylor>/)
   } finally { page.router.dispose() }
-  f.store.getState().resetDemoData()
+  f.store.getState().clearWorkspace()
   const reset = await open('/projects', f)
   try {
     const profile = reset.render().match(/<section aria-label="Workspace profile"[\s\S]*?<\/section>/)?.[0]
-    assert.ok(profile?.includes('My workspace'))
-    assert.ok(profile?.includes('>You</p>'))
-    assert.doesNotMatch(profile, /Taylor|planning/)
+    assert.ok(profile?.includes('Sam &lt;Taylor&gt;'))
+    assert.ok(profile?.includes('&lt;Workspace &amp; planning&gt;'))
+    assert.deepEqual(reset.router.state.location.pathname, '/projects')
+    assert.deepEqual(f.store.getState().data.projects, {})
   } finally { reset.router.dispose() }
 })
 test('task rows defer dense columns and cards allow shrinking at intermediate widths', async () => {

@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -9,7 +10,7 @@ let server, Charts, StatusChart, PriorityChart, createStore, dashboard, localDat
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
   ;({ DistributionCharts: Charts, StatusDistributionChart: StatusChart, PriorityDistributionChart: PriorityChart } = await server.ssrLoadModule('/src/features/dashboard/DistributionCharts.tsx'))
-  ;({ createTaskFlowStore: createStore } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  createStore = await loadFixtureStore(server)
   ;({ selectDashboardContent: dashboard } = await server.ssrLoadModule('/src/features/dashboard/dashboardSelectors.ts'))
   ;({ localDate } = await server.ssrLoadModule('/src/lib/dates.ts'))
 })

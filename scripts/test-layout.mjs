@@ -4,11 +4,13 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import { createMemoryRouter, RouterProvider } from 'react-router'
+import { loadFixtureStore } from './fixtures/store.mjs'
 
 // Repeatable route/render checks without a listening socket or DOM package.
 // These do not substitute for visual, keyboard, or native-dialog browser QA.
 let server
 let routes
+let Provider, store
 const routers = []
 
 before(async () => {
@@ -17,6 +19,10 @@ before(async () => {
     appType: 'custom',
   })
   ;({ appRoutes: routes } = await server.ssrLoadModule('/src/app/router.tsx'))
+  ;({ TaskFlowStoreProvider: Provider } = await server.ssrLoadModule('/src/store/useTaskFlowStore.ts'))
+  const factory = await loadFixtureStore(server)
+  const values = new Map()
+  store = factory({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) } })
 })
 
 afterEach(() => {
@@ -40,7 +46,7 @@ async function open(path, options = {}) {
   return router
 }
 
-const render = (router) => renderToStaticMarkup(createElement(RouterProvider, { router }))
+const render = (router) => renderToStaticMarkup(createElement(Provider, { store }, createElement(RouterProvider, { router })))
 
 function links(html) {
   return [...html.matchAll(/<a\b([^>]+)>([\s\S]*?)<\/a>/g)].map((match) => ({

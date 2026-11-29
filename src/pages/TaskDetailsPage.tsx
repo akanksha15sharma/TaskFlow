@@ -4,7 +4,7 @@ import { useTaskFlowStore } from '@/store/useTaskFlowStore'
 import { selectActivities, selectProjectById, selectTaskById } from '@/store/selectors'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
-import { PlaceholderSection } from '@/components/shared/PlaceholderSection'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { ActivityList } from '@/components/shared/ActivityList'
 import { FeedbackMessage, type Feedback } from '@/components/shared/FeedbackMessage'
 import { TaskActions } from '@/features/tasks/TaskActions'
@@ -18,7 +18,7 @@ export function TaskDetailsPage() {
   const task = selectTaskById(data, taskId)
   return task ? <TaskWorkspace key={task.id} taskId={task.id} /> : <>
     <PageHeader title="Task not found" description="This task may have been deleted, or the address may be incorrect." />
-    <PlaceholderSection title="Return to your work" description="Choose a project to find its current tasks."><Link className="text-link" to="/projects">Browse Projects</Link></PlaceholderSection>
+    <EmptyState title="Return to your work" description="Choose a project to find its current tasks."><Link className="text-link" to="/projects">Browse Projects</Link></EmptyState>
   </>
 }
 

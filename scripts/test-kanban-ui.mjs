@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, afterEach, test } from 'node:test'
 import { existsSync } from 'node:fs'
@@ -13,7 +14,7 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
   ;({ appRoutes: routes } = await server.ssrLoadModule('/src/app/router.tsx'))
   ;({ TaskFlowStoreProvider: Provider } = await server.ssrLoadModule('/src/store/useTaskFlowStore.ts'))
-  ;({ createTaskFlowStore: createStore } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  createStore = await loadFixtureStore(server)
 })
 afterEach(() => { routers.splice(0).forEach((router) => router.dispose()) })
 after(async () => { await server?.close() })

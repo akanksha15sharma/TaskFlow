@@ -6,7 +6,7 @@ import { selectProjects, selectAllProjectStats } from '@/store/selectors'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { FeedbackMessage, type Feedback } from '@/components/shared/FeedbackMessage'
-import { PlaceholderSection } from '@/components/shared/PlaceholderSection'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { ProjectCard } from '@/features/projects/ProjectCard'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
 
@@ -43,11 +43,11 @@ export function ProjectsPage() {
       </div>
       <p role="status" className="mb-4 text-sm text-muted-foreground">{projects.length} {archived ? 'archived' : 'active'} {projects.length === 1 ? 'project' : 'projects'}{hasSearch ? ' match your search' : ''}</p>
       {projects.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{projects.map((project) => <ProjectCard key={project.id} project={project} stats={stats[project.id]} onEdit={() => setEditing(project)} onFeedback={setFeedback} />)}</div>
-        : <PlaceholderSection title={hasSearch ? 'No matching projects' : archived ? 'No archived projects' : 'No active projects'} description={hasSearch ? 'Try another project name or clear your search.' : archived ? 'Archived projects will appear here. Restore them whenever you are ready to resume.' : hasProjects ? 'Create a project or restore an archived project to resume work.' : 'Create your first project to start organizing your work.'}>
+        : <EmptyState title={hasSearch ? 'No matching projects' : archived ? 'No archived projects' : 'No active projects'} description={hasSearch ? 'Try another project name or clear your search.' : archived ? 'Archived projects will appear here. Restore them whenever you are ready to resume.' : hasProjects ? 'Create a project or restore an archived project to resume work.' : 'Create your first project to start organizing your work.'}>
           {hasSearch ? <Button onClick={() => filter('q', '')}>Clear search</Button> : !archived && <Button variant="primary" onClick={() => setEditing('new')}>{hasProjects ? 'New project' : 'Create your first project'}</Button>}
           {!hasSearch && !archived && hasProjects && <Button onClick={() => filter('status', 'archived')}>View archived projects</Button>}
           {!totalInView && archived && <Button onClick={() => filter('status', 'active')}>View active projects</Button>}
-        </PlaceholderSection>}
+        </EmptyState>}
       {editing && <ProjectFormDialog key={editing === 'new' ? 'new' : editing.id} project={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={(id) => {
         const creating = editing === 'new'
         setEditing(null)

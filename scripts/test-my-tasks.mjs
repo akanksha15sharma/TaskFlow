@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, afterEach, test } from 'node:test'
 import { createElement } from 'react'
@@ -10,7 +11,7 @@ const routers = []
 const NOW = new Date()
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
-  ;({ createTaskFlowStore: createStore } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  createStore = await loadFixtureStore(server)
   ;({ TaskFlowStoreProvider: Provider } = await server.ssrLoadModule('/src/store/useTaskFlowStore.ts'))
   ;({ appRoutes: routes } = await server.ssrLoadModule('/src/app/router.tsx'))
   ;({ TaskFormDialog: FormDialog } = await server.ssrLoadModule('/src/features/tasks/TaskFormDialog.tsx'))

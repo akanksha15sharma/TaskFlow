@@ -6,7 +6,7 @@ export function PersistenceNotice() {
   const retrySave = useTaskFlowStore((state) => state.retrySave)
   const continueWithoutSaving = useTaskFlowStore((state) => state.continueWithoutSaving)
   const reloadWorkspace = useTaskFlowStore((state) => state.reloadWorkspace)
-  const resetDemoData = useTaskFlowStore((state) => state.resetDemoData)
+  const clearWorkspace = useTaskFlowStore((state) => state.clearWorkspace)
   if (persistence.status === 'saved') return null
 
   return (
@@ -19,8 +19,8 @@ export function PersistenceNotice() {
           if (window.confirm('Reload the saved workspace? This discards changes made in this session.')) reloadWorkspace()
         }}>Reload saved data</Button>
         <Button onClick={() => {
-          if (window.confirm('Reset the workspace to demo data? This replaces all saved users, projects, tasks, activity, and settings.')) resetDemoData()
-        }}>Reset demo data</Button>
+          if (window.confirm('Start an empty workspace? This replaces saved projects, tasks, activity and other profiles in this browser. Export a backup first. This cannot be undone.')) clearWorkspace()
+        }}>Start empty workspace</Button>
       </div>
     </section>
   )

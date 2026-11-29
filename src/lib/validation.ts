@@ -83,7 +83,10 @@ export function parseWorkspace(value: unknown): Workspace {
   const tasks = records(v.tasks, task)
   const activities = records(v.activities, activity)
   const settingsValue = object(v.settings)
-  const settings: Settings = { currentUserId: validId(settingsValue.currentUserId), theme: choice(settingsValue.theme, ['light', 'dark'], 'theme'), workspaceName: settingsValue.workspaceName === undefined ? 'My workspace' : text(settingsValue.workspaceName, 'Workspace name', 80), defaultTaskView: settingsValue.defaultTaskView === undefined ? 'list' : choice(settingsValue.defaultTaskView, ['list', 'board'], 'default task view') }
+  const settings: Settings = { currentUserId: validId(settingsValue.currentUserId), theme: choice(settingsValue.theme, ['light', 'dark'], 'theme'), workspaceName: settingsValue.workspaceName === undefined ? 'My workspace' : text(settingsValue.workspaceName, 'Workspace name', 80), defaultTaskView: settingsValue.defaultTaskView === undefined ? 'list' : choice(settingsValue.defaultTaskView, ['list', 'board'], 'default task view'), onboardingComplete: true }
+  // A missing flag denotes an existing version-one workspace, not a new visit.
+  if (settingsValue.onboardingComplete !== undefined && typeof settingsValue.onboardingComplete !== 'boolean') throw new Error('Invalid workspace setup state.')
+  settings.onboardingComplete = settingsValue.onboardingComplete === undefined ? true : settingsValue.onboardingComplete
   if (!byId(users, settings.currentUserId)) throw new Error('The current user does not exist.')
   for (const item of Object.values(tasks)) {
     if (!byId(projects, item.projectId)) throw new Error('A task references a missing project.')

@@ -13,8 +13,8 @@ export interface TaskDraft {
   dueDate: string
 }
 export type TaskFieldErrors = Partial<Record<keyof TaskDraft, string>>
-export function taskDraft(task?: Task, status: TaskStatus = 'todo'): TaskDraft {
-  return { title: task?.title ?? '', description: task?.description ?? '', status: task?.status ?? status, priority: task?.priority ?? 'medium', assigneeId: task?.assigneeId ?? '', dueDate: task?.dueDate ?? '' }
+export function taskDraft(task?: Task, status: TaskStatus = 'todo', currentUserId = ''): TaskDraft {
+  return { title: task?.title ?? '', description: task?.description ?? '', status: task?.status ?? status, priority: task?.priority ?? 'medium', assigneeId: task ? task.assigneeId ?? '' : currentUserId, dueDate: task?.dueDate ?? '' }
 }
 export function validateTaskDraft(draft: TaskDraft, users: Record<string, User>): TaskFieldErrors {
   const errors: TaskFieldErrors = {}
@@ -23,7 +23,7 @@ export function validateTaskDraft(draft: TaskDraft, users: Record<string, User>)
   if (draft.description.trim().length > 2000) errors.description = 'Use 2,000 characters or fewer.'
   if (!taskStatuses.includes(draft.status)) errors.status = 'Choose a valid status.'
   if (!taskPriorities.includes(draft.priority)) errors.priority = 'Choose a valid priority.'
-  if (draft.assigneeId && !byId(users, draft.assigneeId)) errors.assigneeId = 'Choose an existing teammate or Unassigned.'
+  if (draft.assigneeId && !byId(users, draft.assigneeId)) errors.assigneeId = 'Choose an existing profile or Unassigned.'
   if (draft.dueDate && !isCalendarDate(draft.dueDate)) errors.dueDate = 'Choose a valid due date.'
   return errors
 }

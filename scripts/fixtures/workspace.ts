@@ -3,8 +3,8 @@ import { addDays, localDate } from '@/lib/dates'
 
 const index = <T extends { id: string }>(items: T[]): Record<string, T> => Object.fromEntries(items.map((item) => [item.id, item]))
 
-// A fresh, fictional workspace on each call; dates stay useful on any demo day.
-export function createDemoData(now = new Date(), theme: Theme = 'light'): Workspace {
+// Historical records used only by regression tests; never imported by the application.
+export function createFixtureWorkspace(now = new Date(), theme: Theme = 'light'): Workspace {
   const today = localDate(now)
   const createdAt = new Date(now.getTime() - 14 * 86400000).toISOString()
   const updatedAt = now.toISOString()
@@ -34,6 +34,6 @@ export function createDemoData(now = new Date(), theme: Theme = 'light'): Worksp
     projects,
     tasks,
     activities: index(Object.values(projects).map((p, i) => ({ id: `activity-demo-${i}`, projectId: p.id, taskId: null, actorId: 'user-you', type: 'project_created' as const, message: `Created ${p.name}.`, createdAt }))),
-    settings: { currentUserId: 'user-you', theme, workspaceName: 'My workspace', defaultTaskView: 'list' },
+    settings: { currentUserId: 'user-you', theme, workspaceName: 'My workspace', defaultTaskView: 'list', onboardingComplete: true },
   }
 }

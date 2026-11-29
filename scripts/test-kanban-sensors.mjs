@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, afterEach, test } from 'node:test'
 import { createServer } from 'vite'
@@ -10,7 +11,7 @@ before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
   config = await server.ssrLoadModule('/src/features/tasks/kanbanSensors.ts')
   board = await server.ssrLoadModule('/src/features/tasks/boardDnd.ts')
-  ;({ createTaskFlowStore: createStore } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  createStore = await loadFixtureStore(server)
   selectors = await server.ssrLoadModule('/src/store/selectors.ts')
 })
 afterEach(() => { delete globalThis.window; delete globalThis.document })

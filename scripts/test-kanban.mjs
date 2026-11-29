@@ -1,3 +1,4 @@
+import { loadFixtureStore } from './fixtures/store.mjs'
 import assert from 'node:assert/strict'
 import { before, after, test } from 'node:test'
 import { createServer } from 'vite'
@@ -5,7 +6,7 @@ import { createServer } from 'vite'
 let server, createStore, dnd, selectors
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: 'custom' })
-  ;({ createTaskFlowStore: createStore } = await server.ssrLoadModule('/src/store/createTaskFlowStore.ts'))
+  createStore = await loadFixtureStore(server)
   dnd = await server.ssrLoadModule('/src/features/tasks/boardDnd.ts')
   selectors = await server.ssrLoadModule('/src/store/selectors.ts')
 })

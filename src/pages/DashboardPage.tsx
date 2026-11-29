@@ -14,6 +14,7 @@ export function DashboardPage() {
   const content = useMemo(() => selectDashboardContent(data, today), [data, today])
   return <>
     <PageHeader title="Dashboard" description="Your active work at a glance. Statistics cover all tasks in active projects." actions={<DashboardQuickActions />} />
+    {!Object.keys(data.projects).length && <section aria-label="Getting started" className="mb-6 rounded-xl border bg-card p-5"><h2 className="font-semibold">Your workspace is ready</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Start with New project above, then add your first task. Your progress, charts and activity will appear here as you work.</p></section>}
     <DashboardStats stats={content.stats} />
     <DistributionCharts status={content.statusDistribution} priority={content.priorityDistribution} total={content.stats.totalTasks} />
     <div className="grid items-start gap-6 xl:grid-cols-2">
