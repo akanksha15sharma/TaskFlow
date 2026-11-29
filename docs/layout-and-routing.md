@@ -134,7 +134,7 @@ The tests do not mount the application in a DOM or execute effects. They cannot 
 
 ### Browser verification limits and checklist
 
-This environment previously blocked the HTTP server with `listen EPERM`. Headless Chrome was attempted for this increment and also failed because socket operations are denied. Live browser QA remains unverified; the test suite and production build do not imply a visual browser pass.
+The original implementation-stage browser attempt was blocked by sandbox socket restrictions. Subsequent [production verification](live-verification.md) used isolated Chrome outside the restriction to check all seeded routes, mobile navigation and five viewport widths in both themes. This later browser evidence supplements the implementation-stage tests; it is not a full accessibility or cross-browser audit.
 
 On a local machine, verify:
 

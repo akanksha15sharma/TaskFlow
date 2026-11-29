@@ -2,6 +2,8 @@
 
 **A responsive project and task manager built for placement preparation.**
 
+**[Open TaskFlow live](https://taskflow-iota-two-78.vercel.app)** · [Live verification report](docs/live-verification.md)
+
 TaskFlow brings project progress, Kanban boards, personal assignments and workspace activity into one frontend application. It is a portfolio project designed to make React architecture, TypeScript models and state management easy to demonstrate in interviews.
 
 ## Features
@@ -96,7 +98,7 @@ TaskFlow/
 
 ## Deploy to Vercel
 
-Source: [akanksha15sharma/TaskFlow](https://github.com/akanksha15sharma/TaskFlow), production branch `main`. **Live deployment pending:** Vercel account connection is required before a production URL can be added and verified.
+Production: **https://taskflow-iota-two-78.vercel.app**. Source: [akanksha15sharma/TaskFlow](https://github.com/akanksha15sharma/TaskFlow), branch `main`.
 
 The repository includes the Vite preset, `npm ci`, `npm run build`, `dist` output and a client-side routing fallback in `vercel.json`. The rewrite follows [Vercel's Vite SPA guidance](https://vercel.com/docs/frameworks/frontend/vite).
 
@@ -119,6 +121,26 @@ flowchart LR
 
 CI and Vercel deployments run independently by default. Keep `main` releasable and require passing CI before merging pull requests. See [deployment instructions](docs/deployment.md) for Git commands, Vercel settings, release checks and rollback.
 
+## Screenshots
+
+Captured from the live Vercel deployment with a fresh demo workspace. Desktop screenshots use a 1440 px viewport; mobile uses 375 px. All images link to the full-size capture.
+
+### Dashboard
+
+[![TaskFlow dashboard with project statistics, status and priority charts](docs/screenshots/dashboard-desktop.png)](docs/screenshots/dashboard-desktop.png)
+
+### Kanban board
+
+[![TaskFlow project Kanban board with To Do, In Progress and Done columns](docs/screenshots/kanban-desktop.png)](docs/screenshots/kanban-desktop.png)
+
+### Dark theme
+
+[![TaskFlow dashboard in dark theme](docs/screenshots/dashboard-dark.png)](docs/screenshots/dashboard-dark.png)
+
+### Mobile
+
+[![TaskFlow dashboard at a 375 pixel mobile viewport](docs/screenshots/dashboard-mobile.png)](docs/screenshots/dashboard-mobile.png)
+
 ## Data and project scope
 
 TaskFlow is a **frontend-only personal workspace**. Demo users are local records, not authenticated accounts. Each browser/origin has its own data; there is no shared server synchronization. Use Settings to export a backup before changing domains or browsers. Imports replace the workspace after validation and confirmation and accept files up to 5 MB.
@@ -129,7 +151,7 @@ The static application shell includes description/share metadata and a matching 
 
 Current local verification: **172 tests passed**, along with the TypeScript-checked production build and artifact checks.
 
-Automated coverage includes domain CRUD, relationships, activity/progress, filtering, persistence recovery, forms, routes, chart output, drag sensors and deployment artifacts. See the [quality review](docs/quality-review.md) for evidence and the remaining native-browser checklist. The production preview was also checked in headless Chrome at 375, 768 and 1440 pixels across seven routes without page-level horizontal overflow. Live Vercel routing, native downloads and physical-device interaction remain unverified; see the deployment guide for the current account-connection blocker.
+Automated coverage includes domain CRUD, relationships, activity/progress, filtering, persistence recovery, forms, routes, chart output, drag sensors and deployment artifacts. See the [quality review](docs/quality-review.md) for evidence and the remaining native-browser checklist. Live browser verification covers direct routes, responsive layouts in both themes, project/task CRUD, Kanban pointer and keyboard moves, chart counts/tooltips, JSON backups and localStorage reloads. See the [live verification report](docs/live-verification.md) for exact coverage and remaining device/accessibility limits.
 
 - [Documentation index](docs/README.md)
 - [Development plan and wireframes](docs/taskflow-development-plan.md)

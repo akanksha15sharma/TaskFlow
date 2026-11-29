@@ -2,7 +2,7 @@
 
 Status: **installed and active**. The application uses genuine `@dnd-kit/core` 6.3.1. The dependency, generated lockfile, board adapter, shared drag handles, and test commands are integrated. Preparation templates and the one-time activation script have been removed; application source is now the canonical implementation.
 
-The production build and automated suites pass. Genuine sensor tests cover synthetic mouse, touch-pointer, and keyboard events. **Live browser/device verification remains unavailable:** headless Chrome was attempted again and failed on a sandbox-denied socket operation. This distinction matters for touch scrolling, screen readers, focus restoration, and browser geometry.
+The production build and automated suites pass. Genuine sensor tests cover synthetic mouse, touch-pointer, and keyboard events. The subsequent [live production verification](live-verification.md) passed native mouse, keyboard and emulated touch moves, cancellation and reload persistence in Chrome. Physical-device scrolling, screen readers and exhaustive focus/geometry cases remain separate checks.
 
 ## User interaction
 
@@ -156,7 +156,7 @@ Adapter rendering checks verify real handles, original task controls, archived r
 
 ### Remaining local browser checks
 
-Headless Chrome was attempted after installation and still failed with `setsockopt: Operation not permitted`. Live browser testing therefore remains incomplete, rather than reported as a pass.
+The original sandboxed browser attempt failed with `setsockopt: Operation not permitted`. Later verification ran isolated Chrome outside that restriction against the production URL; see the [current results](live-verification.md). The checklist below includes additional device/accessibility coverage beyond that run.
 
 On a local machine with browser access:
 

@@ -4,24 +4,20 @@ The user has authorized automatic commit and push after each successfully comple
 
 ## Current state
 
-On 29 November 2026, this checkout has an initialized local Git repository on `main`. At the start of the import, it has no commits, configured remote or upstream. The existing Git author configuration is used without inventing an identity.
+TaskFlow is published to `git@github.com:akanksha15sharma/TaskFlow.git`; local `main` tracks `origin/main`. Production is [taskflow-iota-two-78.vercel.app](https://taskflow-iota-two-78.vercel.app). Use the existing Git identity and preserve history.
 
-The initial import groups the existing application by concern as described below. GitHub publication requires the user's intended SSH repository URL. If that repository does not exist, the user must create it first; a new repository should default to private. Verify the actual local history and remote branch after publication rather than treating this guide as evidence that a push succeeded.
+## Initial import history
 
-## Honest initial import
+The finished application was imported in present-day groups rather than inventing earlier development stages:
 
-The existing application is already implemented. There are no earlier feature commits here to preserve or recover. Do not invent a development timeline, backdate commits or create temporary historical versions of completed features merely to populate a commit graph.
-
-Once Git access is available, group the present-day import by actual concern, with messages that describe an import rather than earlier development events:
-
-| Proposed commit | Contents |
+| Commit | Contents |
 | --- | --- |
-| `feat: import TaskFlow frontend and workspace state` | Application source, favicon, entry HTML, package/lockfile and TypeScript/Vite/UI configuration |
-| `test: add TaskFlow regression and production checks` | Test suites and production artifact checker |
-| `docs: add TaskFlow planning and implementation guides` | README, docs and project collaboration workflow |
-| `ci: configure GitHub verification and Vercel deployment` | GitHub workflow, Vercel routing, Node selection and repository hygiene configuration |
+| `7a519ee` | Frontend and workspace state |
+| `6780370` | Regression suites and production checks |
+| `780c05e` | Planning and implementation guides |
+| `ff470d6` | GitHub verification and Vercel configuration |
 
-These are reviewable groups of the current snapshot, not a reconstruction of old feature stages. During the initial import, later groups supply files referenced by earlier groups, so only the complete import is a release candidate. Run `npm run verify` on the complete staged result and verify the final committed tree before pushing. If an actual existing local/remote history becomes available, inspect and retain it, then commit only real differences rather than importing again or overwriting the branch.
+Merge `72a9716` preserves GitHub's initial README commit alongside all four local import commits. Documentation update `63e85f5` records the deployment preparation and local browser checks. The initial import groups represent a complete snapshot collectively; partial imports are not independently verified releases.
 
 ## Subsequent changes
 
@@ -42,4 +38,4 @@ Automatic commits/pushes apply to completed work in this project. Do not create 
 
 Use the existing branch/upstream. Before first publication, inspect any repository already named TaskFlow on the connected account. An existing nonempty repository must be inspected and its history preserved; do not force-push a fresh root commit over it. For a rejected non-fast-forward push, fetch and inspect the divergence, reconcile safely, rerun affected checks and push normally. Do not automatically rewrite history.
 
-The [deployment guide](deployment.md) documents the standard local initialization/commit/push commands. Run `npm run verify` before committing the import to check the regression suites, TypeScript, production build and production artifacts. Record the actual verification and publication outcomes in the accompanying work report.
+The [deployment guide](deployment.md) documents commit/push commands, production settings and the release workflow. Run the relevant checks before each commit, and `npm run verify` for the final application verification. Check remote history and the working tree after pushing. The [live verification report](live-verification.md) records production browser coverage separately from Git publication.

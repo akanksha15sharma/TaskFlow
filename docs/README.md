@@ -1,5 +1,7 @@
 # TaskFlow planning documentation
 
+**Production:** [Open TaskFlow](https://taskflow-iota-two-78.vercel.app) · [Live verification and screenshots](live-verification.md)
+
 Status: live dashboard with Recharts graphics and quick actions, responsive layout, persistence, Projects, tasks, and Kanban are implemented. My Tasks is implemented with current-user assignments, filters and shared task actions. Settings is implemented with profile/preferences, JSON backups and confirmed reset.
 
 - [Complete development plan](taskflow-development-plan.md): requirements, architecture, eight Mermaid diagrams, data models, state management, routes, components, phases, and acceptance criteria.
@@ -18,9 +20,9 @@ Status: live dashboard with Recharts graphics and quick actions, responsive layo
 
 - [Application quality review](quality-review.md): findings, shared fixes, performance techniques, Mermaid workflows, regression tests, and browser limits.
 
-- [GitHub and Vercel deployment](deployment.md): publishing commands, SPA routing, metadata, build workflow diagrams, CI, release checks and environment limits.
+- [GitHub and Vercel deployment](deployment.md): production configuration, publishing commands, SPA routing, metadata, build workflow diagrams, CI and rollback.
 
-- [Git workflow](git-workflow.md): honest initial import groups, automatic commits/pushes, history preservation, and current connection/filesystem blockers.
+- [Git workflow](git-workflow.md): initial import history, automatic commits/pushes and history preservation.
 
 Configured stack: React, TypeScript, Vite, Tailwind CSS, shadcn/ui foundations, Zustand, and React Router.
 

@@ -2,7 +2,7 @@
 
 This review covers the shared application shell, routing, Projects and project overview, task list/details/forms, Kanban integration, My Tasks, dashboard charts/panels, Settings, validation and persistence. Core project/task workflows and the saved entity schema remain unchanged. No dependencies were added.
 
-The review combines source inspection, real store/selector tests, server-rendered React routes, memory-router navigation, existing drag-sensor tests and production compilation. It is not a completed visual or assistive-technology audit: native browser startup/socket operations remain restricted in this environment.
+The review combines source inspection, real store/selector tests, server-rendered React routes, memory-router navigation, existing drag-sensor tests and production compilation. The original review did not include native-browser checks. A subsequent [live production verification](live-verification.md) used isolated headless Chrome outside the socket-restricted sandbox to cover responsive layouts and core interactions. It is still not a complete assistive-technology or physical-device audit; the table below retains the original review evidence and limits.
 
 ## Findings and fixes
 
@@ -105,7 +105,7 @@ Commands: `npm run test:review`, `npm test`, `npm run build`. The review suite a
 
 Rendered markup and memory-router tests establish structure/state/navigation behavior. They do not replace mounted form events, computed CSS measurement, pointer/touch behavior, screen-reader output or visual regression testing. The download test uses browser API stubs; existing drag tests exercise actual sensors with synthetic events, not a physical device.
 
-Local browser checklist:
+Additional browser/accessibility checklist (see the live report for checks already completed):
 
 - Test 320, 375, 768, 1024, 1280 and 1536 px widths in both themes, plus 200% zoom and a short desktop window. Confirm no page-wide horizontal overflow; Kanban intentionally scrolls inside its labeled region.
 - Use long unbroken project/task/profile/workspace names. Check cards, dense task rows, dialog titles, close controls and the sidebar.

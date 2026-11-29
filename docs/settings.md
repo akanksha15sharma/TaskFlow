@@ -154,7 +154,7 @@ flowchart TD
 
 Verification result: all 154 tests passed, including 17 Settings tests. The TypeScript-checked production build also passed. Run `npm run test:settings`, `npm test` and `npm run build`. The 17 Settings tests cover rendered controls, normalized profile edits, atomic invalid changes, saved preferences, theme state, actual project board/list rendering, URL precedence, legacy backups, full export round-trip, rejected input, replacement, confirmation rendering without mutation, reset, storage failure/retry, invalid-data recovery and the download adapter's filename/content/URL cleanup.
 
-Tests use actual store actions, server-rendered React routes, memory routing and a browser API stub for download. They do not prove native file selection/download, mounted form interactions or modal focus. Browser/socket restrictions still prevent live browser verification here.
+Tests use actual store actions, server-rendered React routes, memory routing and a browser API stub for download. They do not prove native file selection/download, mounted form interactions or modal focus. A subsequent [live production run](live-verification.md) verified actual file export/import, profile/preferences, themes, invalid-import recovery and reset confirmation in isolated Chrome; exhaustive modal-focus and physical-device checks remain separate.
 
 Local browser checklist:
 

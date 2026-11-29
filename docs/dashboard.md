@@ -6,7 +6,7 @@ The dashboard is connected to the existing Zustand workspace. **Genuine Recharts
 
 Application source is now canonical; preparation templates and the one-time activation script have been removed. Run the project normally with `npm run dev`, or reproduce the installation with `npm ci`.
 
-Automated checks cover actual SVG geometry, theme tokens and palette contrast, empty states, task-driven updates, and persistence. Live browser resizing, tooltip interaction, computed styles, and mounted visual updates remain unverified because headless Chrome still fails on a sandbox-denied socket operation. The checks below distinguish those limits from passing code tests.
+Automated checks cover actual SVG geometry, theme tokens and palette contrast, empty states, task-driven updates, and persistence. The subsequent [production browser verification](live-verification.md) checked chart dimensions across five widths in both themes, live table counts, SVG geometry and tooltip hover. The implementation-stage test descriptions below retain their original scope; they do not represent a complete contrast or assistive-technology audit.
 
 ## Dashboard content and scope
 
@@ -166,7 +166,7 @@ Coverage includes scope and counts, both distributions, readable panels, project
 
 Verification on 2026-11-28: all **120 tests** passed, including the nine chart tests, 14 dashboard tests, and 97 existing domain/project/task/Kanban/navigation tests. TypeScript checking and the production build passed. The final build emits separate approximately 425KB main and 418KB dashboard chunks with no oversized-chunk warning. Recharts 2.15.4 package/lockfile resolution, Markdown links, and all three Mermaid diagram fences were checked.
 
-Automatic-update tests subscribe to the real store, recompute the production dashboard selector after status/priority/create/delete actions, and render the actual chart components on every notification. They assert geometry changes, counts, and reload persistence. This verifies the update pipeline and genuine renderer; it does not mount React or execute ResizeObserver. Native on-screen updates, tooltip interaction, dialog clicks, visual resizing, and computed contrast still require browser verification.
+Automatic-update tests subscribe to the real store, recompute the production dashboard selector after status/priority/create/delete actions, and render the actual chart components on every notification. They assert geometry changes, counts, and reload persistence. This verifies the update pipeline and genuine renderer; it does not mount React or execute ResizeObserver. The [live verification report](live-verification.md) supplements these tests with mounted workflow, tooltip and responsive sizing checks. Exhaustive computed contrast and assistive-technology checks remain separate.
 
 ### Browser checklist
 
