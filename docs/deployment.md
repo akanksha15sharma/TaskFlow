@@ -79,7 +79,7 @@ sequenceDiagram
     Browser->>Vercel: GET hashed JavaScript and CSS
     Vercel-->>Browser: JavaScript and CSS with correct MIME types
     Browser->>Storage: Read taskflow.workspace
-    Storage-->>Browser: Validated workspace or first-visit demo data
+    Storage-->>Browser: Validated workspace or first-visit setup state
     Browser->>Router: Resolve original browser pathname
     Router-->>Visitor: Render project tasks
     Visitor->>Browser: Change task status
@@ -109,7 +109,7 @@ On the real HTTPS domain, verify:
 
 ## Data, metadata and rollback
 
-The storage key is `taskflow.workspace`, containing a `schemaVersion: 1` envelope. Localhost, Vercel preview URLs and the production hostname have independent data. Deployment updates static files; it does not migrate or centrally reset user workspaces. Export/import JSON is the transfer path between origins and browsers.
+The storage key is `taskflow.workspace`, containing a `schemaVersion: 1` envelope. Fresh visits show [personal onboarding](personal-workspace.md) and create no sample work; existing version-one workspaces remain supported. Localhost, Vercel preview URLs and the production hostname have independent data. Deployment updates static files; it does not migrate or centrally reset user workspaces. Export/import JSON is the transfer path between origins and browsers.
 
 `index.html` supplies title, viewport, language, description, theme color, Open Graph text, Twitter metadata, local SVG favicon and JavaScript fallback text. React updates page titles during navigation. No canonical URL, social image or per-task server metadata is configured.
 

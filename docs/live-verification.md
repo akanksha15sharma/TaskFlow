@@ -1,5 +1,7 @@
 # Production verification — 29 November 2026
 
+**Historical release evidence:** the routes and sample records below describe the earlier release. [Personal onboarding](personal-workspace.md) now starts fresh workspaces empty. Screenshot files have been refreshed from the newer local production build, so they no longer depict this original capture. Preserve existing records; new workspaces do not contain these historical IDs.
+
 **Application:** [TaskFlow on Vercel](https://taskflow-iota-two-78.vercel.app)
 **Source:** [akanksha15sharma/TaskFlow](https://github.com/akanksha15sharma/TaskFlow), `main`
 

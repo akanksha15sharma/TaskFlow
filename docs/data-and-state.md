@@ -2,6 +2,8 @@
 
 Status: the data layer is implemented and tested. The [quality review](quality-review.md) adds single-pass progress aggregates and separates file import limits from local snapshot decoding. [Projects](projects.md), [task management](tasks.md), and the [dashboard](dashboard.md) connect their interfaces to this store. The theme control uses shared workspace settings, and storage recovery is available in the application shell. Task updates include changed-field summaries in activity messages without changing the saved schema.
 
+Fresh startup and compatibility are described in the [personal workspace guide](personal-workspace.md). New workspaces require profile setup and start empty; historical sample data is available only to explicit test fixtures.
+
 ## Data models
 
 Definitions live in [models.ts](../src/types/models.ts). Each collection is a `Record<string, Entity>` indexed by its stable ID. There is one settings object.
@@ -12,7 +14,7 @@ Definitions live in [models.ts](../src/types/models.ts). Each collection is a `R
 | Project | `id`, `name`, `description`, `color`, nullable `targetDate`, nullable `archivedAt`, `createdAt`, `updatedAt` |
 | Task | `id`, `projectId`, `title`, `description`, `status`, `priority`, nullable `assigneeId`, nullable `dueDate`, `createdAt`, `updatedAt` |
 | Activity | `id`, `projectId`, nullable `taskId`, `actorId`, `type`, `message`, `createdAt` |
-| Settings | `currentUserId`, `theme`, `workspaceName`, `defaultTaskView` |
+| Settings | `currentUserId`, `theme`, `workspaceName`, `defaultTaskView`, `onboardingComplete` |
 | Workspace | `users`, `projects`, `tasks`, `activities`, `settings` |
 
 Enums are small string unions: status is `todo`, `in_progress`, or `done`; priority is `low`, `medium`, or `high`; theme is `light` or `dark`. Project/avatar colors use an explicit five-color palette.
@@ -31,23 +33,17 @@ erDiagram
     USER ||--o| SETTINGS : "is current user for"
 ```
 
-Each task belongs to one existing project and has zero or one existing assignee. Each activity references an existing project and actor, and optionally a task in that same project. Settings references an existing current user. Sample teammates are local records, not authenticated accounts.
+Each task belongs to one existing project and has zero or one existing assignee. Each activity references an existing project and actor, and optionally a task in that same project. Settings references an existing current user. Profiles are local records, not authenticated accounts. New workspaces contain only the profile entered during setup; imported and existing profiles retain their IDs and references.
 
 The data parser validates both individual fields and these relationships. A TypeScript type alone cannot validate JSON loaded at runtime.
 
-## Demo workspace
+## Personal initialization and test fixtures
 
-[demoData.ts](../src/data/demoData.ts) creates a fresh fictional dataset:
+[personalWorkspace.ts](../src/data/personalWorkspace.ts) creates a valid in-memory pending workspace with no projects, tasks or activity. Onboarding hides this internal bootstrap identity and does not automatically persist it. `completeOnboarding` validates the entered profile, workspace name and avatar color, marks setup complete and saves the first personal snapshot. New task forms default to that current profile.
 
-- Three users: You, Alex Morgan, and Sam Taylor.
-- Two active projects: Placement preparation and Interview practice.
-- One archived project: Campus workshop.
-- Nine tasks spanning every status/priority, different assignees, and unassigned work.
-- Past, today, future, and missing due dates, plus introductory project activities.
+Existing version-one snapshots missing `onboardingComplete` default to complete, with all records preserved and no automatic rewrite. Invalid or unreadable saved data remains protected. The [personal workspace guide](personal-workspace.md) explains these boundaries and includes current data-flow diagrams.
 
-Dates are relative to the first initialization day so the demo is useful whenever it is opened. Once saved, those dates are retained across reloads; they are not regenerated on every visit.
-
-Initially, active work contains seven tasks: five open, two complete, and one overdue. Archived-project tasks are excluded from active summaries. The current user has four tasks in active projects. These counts are selector results, not extra persisted counters.
+Historical sample records live in [workspace.ts](../scripts/fixtures/workspace.ts) and are explicitly selected by regression tests through a test-only factory. They are not imported by the application. Production artifact checks reject known sample strings.
 
 ## Store structure and responsibilities
 
@@ -86,7 +82,7 @@ Do not mutate `state.data` directly or use `setState` for application edits; cal
 | Tasks | `createTask`, `updateTask`, `changeTaskStatus`, `assignTask`, `deleteTask` |
 | Users | `createUser`, `updateUser`, `deleteUser` |
 | Settings | `updateSettings`, convenience `setTheme`; validated `replaceWorkspace` for confirmed import |
-| Recovery | `retrySave`, `continueWithoutSaving`, `reloadWorkspace`, `resetDemoData` |
+| Setup / recovery | `completeOnboarding`, `retrySave`, `continueWithoutSaving`, `reloadWorkspace`, `clearWorkspace` |
 
 Domain actions return `ActionResult`: either `{ ok: true, value }` or `{ ok: false, error }`. Creation returns the new ID; successful updates/deletes return an undefined value. Validation failures do not change memory or disk. A successful domain action means the session change was accepted; a failed disk write is reported separately through `persistence.status = 'unsaved'`.
 
@@ -103,7 +99,7 @@ Activities are automatically appended by project/task actions and remain read-on
 - Deleting a task removes its linked activities and adds a project-level deletion entry with no dangling task reference.
 - Deleting a project removes its tasks and activities in one update.
 - Updating a user recomputes initials. The current user cannot be deleted; users referenced by tasks or activity history must be retained. Unassign tasks first when applicable; activity actors remain for historical integrity.
-- Changing `currentUserId` selects a different demo identity; it does not perform authentication or permission checks.
+- Changing `currentUserId` selects a different saved local profile; it does not perform authentication or permission checks.
 
 Validation reconstructs whitelisted objects and rejects malformed record keys and dangling references. It runs at the load boundary and before every committed domain change. This is intentionally straightforward for a small browser dataset; it trades some full-workspace validation work for clear invariants. No extra validation or immutable-update dependency is needed.
 
@@ -127,7 +123,7 @@ Task filters combine. `assigneeId: null` means unassigned; omitting the filter m
 
 An unfinished task is overdue only if its date is before the user's local today. Due-today, done, and undated tasks are not overdue. Upcoming deadlines include today through day seven, inclusively, and exclude overdue/completed tasks. Project progress is rounded to a whole percentage; an empty project is 0%.
 
-Selectors accept an explicit `today` for repeatable tests, defaulting to the local calendar date. They have no timers or effects. When wiring live deadline pages later, refresh their date input on window focus and midnight rollover.
+Selectors accept an explicit `today` for repeatable tests, defaulting to the local calendar date. They have no timers or effects. The live pages use `useToday` to refresh their date input on window focus and midnight rollover.
 
 For React subscriptions, select primitives or stable stored references. For aggregate objects/arrays, use Zustand's `useShallow`, or subscribe to stable input references and derive with `useMemo`. Avoid returning a freshly allocated selector result directly from a default `useStore` selector on every read.
 
@@ -142,36 +138,36 @@ flowchart TD
     Start[Create store] --> Read[Read saved envelope]
     Read --> Check{Read result}
     Check -->|Valid version and data| Restore[Restore saved workspace]
-    Check -->|No saved data| Seed[Create and save demo workspace]
-    Check -->|Invalid or unsupported| Preserve[Preserve original and use session demo]
-    Check -->|Read unavailable| Session[Use demo without writing]
+    Check -->|No saved data| Setup[Show onboarding without writing]
+    Check -->|Invalid or unsupported| Preserve[Preserve original and show setup with recovery]
+    Check -->|Read unavailable| Session[Show setup without writing]
     Restore --> Edit[Validated actions]
-    Seed --> Edit
+    Setup -->|Complete personal setup| Edit
     Edit --> Save[Attempt save]
     Save -->|Success| Saved[Saved status]
     Save -->|Failure| Unsaved[Keep memory and offer retry]
     Preserve --> Recover[User chooses recovery]
     Session --> Recover
     Recover -->|Temporary mode| NoWrite[Continue without saving]
-    Recover -->|Confirmed reset| Seed
+    Recover -->|Confirmed clear| Clear[Empty work and keep current profile]
     Recover -->|Confirmed reload| Read
 ```
 
-The implementation uses a small explicit persistence adapter at the action boundary rather than Zustand's automatic `persist` middleware. This keeps the preservation rule visible: if saved data could not be safely read, no ordinary action or retry may overwrite it. Only an explicitly requested reset enables replacement. It also makes data plus save-status changes atomic for subscribers.
+The implementation uses a small explicit persistence adapter at the action boundary rather than Zustand's automatic `persist` middleware. This keeps the preservation rule visible: if saved data could not be safely read, no ordinary action or retry may overwrite it. Only explicit confirmed import or clear enables replacement. It also makes data plus save-status changes atomic for subscribers.
 
 This is a deliberate simplification of the original middleware proposal. Zustand remains the state manager; the adapter owns JSON, version validation, storage exceptions, and write permission. Zustand's [persist documentation](https://zustand.docs.pmnd.rs/reference/middlewares/persist) describes the standard automatic approach and notes that runtime validation is still required for restored JSON.
 
 | Status | Meaning | Recovery |
 | --- | --- | --- |
-| `saved` | Read or write succeeded | Normal actions save automatically |
+| `saved` | Snapshot saved, or an empty first visit without a storage error | Setup creates the first snapshot; normal actions then save automatically |
 | `unsaved` | A write failed after safe initialization | Keep working in memory; retry saving |
-| `invalid` | Malformed JSON, unsupported schema, bad fields or relationships | Preserve payload; temporary mode, confirmed reload, or confirmed reset |
-| `unavailable` | Initial/reload storage read failed | No automatic writes; temporary mode, confirmed reload, or confirmed reset |
-| `temporary` | User chose to work without persistence | No writes until confirmed reload/reset |
+| `invalid` | Malformed JSON, unsupported schema, bad fields or relationships | Preserve payload; temporary mode, confirmed reload, or confirmed clear/import |
+| `unavailable` | Initial/reload storage read failed | No automatic writes; temporary mode, confirmed reload, or confirmed clear/import |
+| `temporary` | User chose to work without persistence | No writes until confirmed reload/clear/import |
 
-`retrySave` only writes in saved/unsaved mode. It cannot bypass invalid-data or unread-data protection. `reloadWorkspace` intentionally discards current session changes after UI confirmation and validates disk contents again. `resetDemoData` replaces the workspace with fresh demo data after UI confirmation; if the write fails, its session data remains available and the status becomes unsaved.
+`retrySave` only writes in saved/unsaved mode. It cannot bypass invalid-data or unread-data protection. `reloadWorkspace` intentionally discards current session changes after UI confirmation and validates disk contents again. `clearWorkspace` empties projects, tasks and activity and removes other profiles after UI confirmation, retaining the current profile/preferences; a failed write keeps the session state with an unsaved warning.
 
-[PersistenceNotice](../src/components/shared/PersistenceNotice.tsx) exposes these choices only when needed. Reload/reset use simple native confirmation dialogs. The data actions themselves do not open dialogs, so they stay testable and can be reused by future forms.
+[PersistenceNotice](../src/components/shared/PersistenceNotice.tsx) exposes these choices only when needed. Reload and emergency recovery use native confirmation dialogs; Settings uses the shared modal for clear/import confirmation. The data actions themselves do not open dialogs, so they stay testable and can be reused by future forms.
 
 Schema version 1 is the first workspace schema. Other versions are preserved and offered recovery; there are no speculative migrations. Add a tested migration when an actual version 2 exists. The previous standalone `taskflow.theme` key is read only as a first-seed preference; restored workspace settings take precedence and all new theme changes save inside the workspace envelope.
 
@@ -182,7 +178,7 @@ Limits: data is local to this browser/origin, stored as plain JSON, and intended
 ```text
 src/
   types/models.ts                 # Domain types and action input/result types
-  data/demoData.ts                # Fresh fictional demo workspace
+  data/personalWorkspace.ts       # Empty pending workspace; historical fixtures are under scripts/fixtures
   lib/dates.ts                    # Calendar helpers
   lib/validation.ts               # Runtime parser and relationship validation
   services/storage.ts             # Versioned load/save adapter
@@ -207,7 +203,7 @@ npm test
 npm run build
 ```
 
-The data suite uses real store instances with injected memory storage, a fixed clock, and deterministic IDs. It covers demo validity, save/restore without reseeding, CRUD, immutable snapshots, activity generation, atomic cascades, archive rules, user references, settings persistence, combined filters, sorting, local dates, deadline boundaries, malformed/unsupported saves, failed reads/writes, explicit recovery, ignored unknown fields, and ID collisions.
+The data suite uses real store instances with injected memory storage, a fixed clock, and deterministic IDs. It uses explicit historical fixtures to cover data validity, save/restore without reseeding, CRUD, immutable snapshots, activity generation, atomic cascades, archive rules, user references, settings persistence, combined filters, sorting, local dates, deadline boundaries, malformed/unsupported saves, failed reads/writes, explicit recovery, ignored unknown fields, and ID collisions.
 
 The layout suite continues to render actual routes and validate navigation using the shared route tree. Existing theme tests were moved into the data suite because the workspace now owns that preference.
 
@@ -215,8 +211,4 @@ Verification on 2026-11-28: all 27 data tests and 9 layout/navigation tests pass
 
 TypeScript checking is part of `npm run build`. The tests run entirely in process; they do not need a network port, browser download, or backend. Native confirmation clicks and real localStorage/browser interactions remain manual checks because this environment blocks browser/socket startup. The adapter is exercised with storage implementations that reproduce successful access, denied reads, and failed writes.
 
-For local manual verification, open the app and switch themes, reload to confirm persistence, then use browser developer tools to replace only `taskflow.workspace` with invalid JSON. Reload and confirm the warning appears, the original invalid value remains unchanged when toggling the theme, and an explicitly confirmed reset restores a valid saved demo workspace.
-
-## Interview explanation
-
-“TaskFlow stores normalized entities by ID and validates their references. Actions apply related changes together and produce audit activity. Selectors derive lists and counts from the same facts. Persistence writes only a versioned workspace snapshot. If saved data is invalid, the app preserves it and works in memory until the user chooses recovery. This keeps the frontend small while making its data behavior dependable.”
+For manual verification, complete setup in a clean browser profile, create a project/task and export a backup. In another isolated profile, place invalid JSON under `taskflow.workspace` and reload: setup and recovery should appear, and ordinary setup must preserve the invalid saved bytes. A confirmed backup import or empty-workspace recovery explicitly enables replacement. See the [personal workspace guide](personal-workspace.md) for the tested user and data flows.

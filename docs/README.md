@@ -1,8 +1,10 @@
-# TaskFlow planning documentation
+# TaskFlow documentation
 
 **Production:** [Open TaskFlow](https://taskflow-iota-two-78.vercel.app) · [Live verification and screenshots](live-verification.md)
 
-Status: live dashboard with Recharts graphics and quick actions, responsive layout, persistence, Projects, tasks, and Kanban are implemented. My Tasks is implemented with current-user assignments, filters and shared task actions. Settings is implemented with profile/preferences, JSON backups and confirmed reset.
+**Current experience:** [Personal onboarding, compatibility and data flow](personal-workspace.md). New workspaces start empty; existing saved work is preserved.
+
+Status: live dashboard with Recharts graphics and quick actions, responsive layout, persistence, Projects, tasks, and Kanban are implemented. My Tasks is implemented with current-user assignments, filters and shared task actions. Settings is implemented with profile/preferences, JSON backups and confirmed workspace clearing.
 
 - [Complete development plan](taskflow-development-plan.md): requirements, architecture, eight Mermaid diagrams, data models, state management, routes, components, phases, and acceptance criteria.
 - [UI wireframes](taskflow-wireframes.md): desktop and mobile layouts, forms, and interaction states.

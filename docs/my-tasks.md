@@ -1,5 +1,7 @@
 # My Tasks
 
+The [personal-workspace release](personal-workspace.md) adds New task directly on this page when an active project exists. It uses the project picker and task form, defaults the assignee to the current profile, and shows project-creation guidance when the workspace is empty.
+
 Status: `/my-tasks` now shows the current user's assignments across active projects. It uses the existing Zustand data, task rows, status controls, edit dialog, deletion confirmation, feedback, theme tokens, and routing. No dependencies or persistence schema changes were needed.
 
 ## Behavior and layout
