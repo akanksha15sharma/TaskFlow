@@ -1,6 +1,6 @@
 # GitHub and Vercel deployment
 
-TaskFlow is prepared as a static Vite SPA. Deployment requires no application server, environment variables or database. This task prepares local source/configuration only; no GitHub remote or Vercel project has been created and nothing has been published.
+TaskFlow is prepared as a static Vite SPA. Deployment requires no application server, environment variables or database. Source is published to [akanksha15sharma/TaskFlow](https://github.com/akanksha15sharma/TaskFlow) on `main`, with SSH origin `git@github.com:akanksha15sharma/TaskFlow.git`. Vercel deployment is pending account connection; no production URL has been issued or verified in this session.
 
 ## Configuration
 
@@ -66,38 +66,30 @@ flowchart LR
     Artifacts --> Ready[Ready to commit and deploy]
 ```
 
-## Initialize and publish to GitHub
+## GitHub source and automatic publishing
 
-Git initialization was attempted in this workspace but failed because its `.git` directory is mounted read-only (`.git/hooks/: Read-only file system`). No repository, initial commit, staging area or remote was successfully prepared here. The source files and ignore configuration are ready. Run the following in a normal local checkout where `.git` is writable.
+The initialized repository contains the four present-day import commits and a merge preserving GitHub's initial README commit. `main` tracks `origin/main`; publication was verified at `72a9716` before this deployment documentation update. Preserve this history and use normal pushes.
+
+For every completed change, run the relevant checks, stage only that change, commit with a descriptive message and push to `origin main`. The user has authorized this workflow in `AGENTS.md`. Do not commit generated `dist` or dependencies.
 
 ```bash
-cd ~/Documents/TaskFlow
-# Only if this directory is not already a Git repository:
-git init -b main
-
-git status --short
-git add .
-git diff --cached --stat
+git status --short --branch
+npm run verify
+git add <changed-source-or-documentation-files>
 git diff --cached --check
-git commit -m "Initial TaskFlow application"
+git commit -m "Describe the completed change"
+git push origin main
+git fetch origin
+git rev-list --left-right --count main...origin/main
 ```
 
-If Git requests your identity, configure your own name/email for this repository and retry the commit. Do not use someone else's identity. If a repository already exists, retain its history and use its existing branch, or deliberately rename that branch to `main` with `git branch -M main`.
-
-Create an empty GitHub repository named `TaskFlow` without generating a second README. Replace the account placeholder below with your own username:
-
-```bash
-git remote add origin git@github.com:YOUR_GITHUB_USERNAME/TaskFlow.git
-git push -u origin main
-```
-
-If `origin` already exists, inspect it with `git remote -v` and use the correct existing remote rather than adding a duplicate. Authenticate through your GitHub credential manager or SSH setup; no credentials belong in the source tree.
+A result of `0 0` confirms local and fetched remote history agree. Check `git status --short` for a clean working tree.
 
 The ignore rules exclude `node_modules`, `dist`, environment files, Vercel's local project link, logs, coverage, editor state, TypeScript caches and `taskflow-backup*.json` exports. Commit source, docs, configuration and `package-lock.json`. No `.env` file is required. If future client code uses `VITE_*` variables, their values are bundled into public JavaScript; they cannot hold server secrets.
 
 ## Deploy through Vercel
 
-1. Open Vercel and import the GitHub repository.
+1. Connect the Vercel account, then import `akanksha15sharma/TaskFlow` through the Vercel GitHub integration. Grant access to this repository if it is private. Select `main` as the production branch.
 2. Select the repository root as Root Directory. If you put TaskFlow inside a larger repository, select its subdirectory instead.
 3. Confirm the **Vite** framework preset and **Node 22.x**.
 4. Keep install command **`npm ci`**, build command **`npm run build`**, output directory **`dist`**. The checked-in `vercel.json` supplies these values.
@@ -108,14 +100,13 @@ The GitHub workflow checks out source, selects `.nvmrc`, caches npm downloads, i
 
 ```mermaid
 flowchart TD
-    Change[Make a feature change] --> Local[Run verify locally]
-    Local --> PR[Push branch and open pull request]
-    PR --> CI[GitHub Actions tests and production checks]
-    PR --> Preview[Vercel preview deployment]
-    CI --> Review[Review results before merging]
-    Preview --> Review
-    Review --> Main[Merge to main]
-    Main --> Production[Vercel production deployment]
+    Change[Complete a change] --> Local[Run relevant checks and verify]
+    Local --> Main[Commit and push to GitHub main]
+    Main --> CI[GitHub Actions tests and production checks]
+    Main --> Production[Vercel Git integration builds production]
+    Branch[Optional pull request branch] --> Preview[Vercel preview deployment]
+    Preview --> Review[Review preview and CI before merge]
+    Review --> Main
     Production --> Smoke[Check deep links, assets and workflows]
     Smoke --> Share[Share the production URL]
 ```
@@ -141,6 +132,10 @@ On 29 November 2026, `npm run verify` passed: **172 tests**, TypeScript checking
 
 The existing installed dependency tree was used for this verification; no fresh network install or GitHub-hosted CI run was performed. The CI workflow will run `npm ci` when the source is published. No application dependencies were added or upgraded.
 
-## Verification limits and handoff
+## Deployment verification status — 29 November 2026
 
-The source/configuration checks and full build can run here. Live HTTP/browser verification remains blocked by the environment's localhost socket restriction. Git initialization is independently blocked by the read-only `.git` mount. No hosting account was contacted for deployment, and no live URL is claimed. Complete Git initialization/push and the Vercel release smoke checks from your normal development environment.
+The complete `npm run verify` command passed again against the current application. An isolated headless Chrome session outside the socket-restricted sandbox loaded the production preview directly at `/dashboard`, `/projects`, `/my-tasks`, `/settings`, `/projects/project-placement/tasks`, `/tasks/task-resume` and `/missing-route`. Each route displayed its expected heading at viewport widths 375, 768 and 1440 pixels; the document did not overflow horizontally. The mobile navigation opened and closed successfully, and a project created through the native dialog persisted after reloading the Projects route. These are local production-build checks, not evidence of Vercel edge routing or an exhaustive visual/device review.
+
+The Vercel plugin is available but unconnected. No Vercel CLI authentication, token or local project link is configured. GitHub access alone does not authenticate a Vercel account. Account connection is required to inspect remote project settings, import the repository, deploy and obtain the real production URL.
+
+After connection, confirm the project settings above, wait for a Ready production deployment sourced from `main`, and run the release smoke checks on its HTTPS domain. Verify deep-link HTTP responses and asset MIME types, repeat the browser checks against that domain, then add the verified production URL near the top of `README.md`. Do not invent a `vercel.app` hostname or mark live verification complete before those checks pass.

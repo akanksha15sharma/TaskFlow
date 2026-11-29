@@ -96,6 +96,8 @@ TaskFlow/
 
 ## Deploy to Vercel
 
+Source: [akanksha15sharma/TaskFlow](https://github.com/akanksha15sharma/TaskFlow), production branch `main`. **Live deployment pending:** Vercel account connection is required before a production URL can be added and verified.
+
 The repository includes the Vite preset, `npm ci`, `npm run build`, `dist` output and a client-side routing fallback in `vercel.json`. The rewrite follows [Vercel's Vite SPA guidance](https://vercel.com/docs/frameworks/frontend/vite).
 
 1. Run `npm run verify`.
@@ -127,7 +129,7 @@ The static application shell includes description/share metadata and a matching 
 
 Current local verification: **172 tests passed**, along with the TypeScript-checked production build and artifact checks.
 
-Automated coverage includes domain CRUD, relationships, activity/progress, filtering, persistence recovery, forms, routes, chart output, drag sensors and deployment artifacts. See the [quality review](docs/quality-review.md) for evidence and the remaining native-browser checklist. This workspace blocks localhost sockets, so visual responsiveness, native downloads and device interaction have not been fully browser-verified here.
+Automated coverage includes domain CRUD, relationships, activity/progress, filtering, persistence recovery, forms, routes, chart output, drag sensors and deployment artifacts. See the [quality review](docs/quality-review.md) for evidence and the remaining native-browser checklist. The production preview was also checked in headless Chrome at 375, 768 and 1440 pixels across seven routes without page-level horizontal overflow. Live Vercel routing, native downloads and physical-device interaction remain unverified; see the deployment guide for the current account-connection blocker.
 
 - [Documentation index](docs/README.md)
 - [Development plan and wireframes](docs/taskflow-development-plan.md)
