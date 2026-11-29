@@ -4,6 +4,8 @@ This records the initial layout increment. The subsequent [quality review](quali
 
 Status: responsive shell, theme preference, and placeholder routes implemented. Project/task management remains unimplemented.
 
+The current sidebar/drawer [workspace profile](workspace-profile.md) shows saved user initials, avatar color, profile name and workspace name with a settings shortcut. It replaces the old “Frontend demo” footer; the shared component reacts directly to Zustand changes.
+
 ## What is available
 
 - Desktop sidebar and sticky top navbar following the wireframe's shared workspace layout.

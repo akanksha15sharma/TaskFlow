@@ -16,6 +16,8 @@ Status: live dashboard with Recharts graphics and quick actions, responsive layo
 
 - [My Tasks](my-tasks.md): assignment scoping, reusable components, URL filters, sorting, workflows, diagrams, and tests.
 
+- [Workspace profile](workspace-profile.md): shared sidebar/drawer profile, live Zustand subscriptions, settings shortcut and update workflow.
+
 - [Settings](settings.md): profile/preferences, theme, validated JSON export/import, reset, diagrams, and tests.
 
 - [Application quality review](quality-review.md): findings, shared fixes, performance techniques, Mermaid workflows, regression tests, and browser limits.

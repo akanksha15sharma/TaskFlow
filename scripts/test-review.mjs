@@ -100,6 +100,53 @@ test('workspace identity is consistent in navbar, sidebar and mobile drawer', as
   try { assert.ok((page.render().match(/Interview workspace/g) ?? []).length >= 4); assert.doesNotMatch(page.render(), /Personal workspace/) }
   finally { page.router.dispose() }
 })
+test('both workspace profiles restore edited identity and follow the selected current user', async () => {
+  const f = fixture()
+  assert.equal(f.store.getState().updateUser('user-you', { name: 'Ada Rivera', avatarColor: 'rose' }).ok, true)
+  assert.equal(f.store.getState().updateSettings({ workspaceName: 'Interview workspace' }).ok, true)
+  for (const [userId, name, initials, color] of [['user-you', 'Ada Rivera', 'AR', 'rose'], ['user-alex', 'Alex Morgan', 'AM', 'blue']]) {
+    assert.equal(f.store.getState().updateSettings({ currentUserId: userId }).ok, true)
+    const page = await open('/projects', f)
+    try {
+      const html = page.render()
+      const profiles = html.match(/<section aria-label="Workspace profile"[\s\S]*?<\/section>/g) ?? []
+      assert.equal(profiles.length, 2)
+      for (const profile of profiles) {
+        assert.ok(profile.includes(name))
+        assert.ok(profile.includes(`>${initials}</span>`))
+        assert.ok(profile.includes(`bg-${color}-100`))
+        assert.ok(profile.includes('Interview workspace'))
+        assert.match(profile, /href="\/settings"/)
+        assert.match(profile, /aria-label="Open workspace settings"/)
+      }
+      assert.doesNotMatch(html, /Frontend demo|Coming soon/)
+    } finally { page.router.dispose() }
+  }
+})
+test('workspace profile escapes imported identity text and reflects workspace replacement and reset', async () => {
+  const f = fixture()
+  const imported = structuredClone(f.store.getState().data)
+  imported.settings.workspaceName = '<Workspace & planning>'
+  imported.settings.currentUserId = 'user-sam'
+  imported.users['user-sam'].name = 'Sam <Taylor>'
+  imported.users['user-sam'].initials = 'S<'
+  assert.equal(f.store.getState().replaceWorkspace(imported).ok, true)
+  const page = await open('/projects', f)
+  try {
+    const profile = page.render().match(/<section aria-label="Workspace profile"[\s\S]*?<\/section>/)?.[0]
+    assert.ok(profile?.includes('&lt;Workspace &amp; planning&gt;'))
+    assert.ok(profile?.includes('Sam &lt;Taylor&gt;'))
+    assert.doesNotMatch(profile, /<Workspace|<Taylor>/)
+  } finally { page.router.dispose() }
+  f.store.getState().resetDemoData()
+  const reset = await open('/projects', f)
+  try {
+    const profile = reset.render().match(/<section aria-label="Workspace profile"[\s\S]*?<\/section>/)?.[0]
+    assert.ok(profile?.includes('My workspace'))
+    assert.ok(profile?.includes('>You</p>'))
+    assert.doesNotMatch(profile, /Taylor|planning/)
+  } finally { reset.router.dispose() }
+})
 test('task rows defer dense columns and cards allow shrinking at intermediate widths', async () => {
   const page = await open('/my-tasks')
   try {

@@ -1,12 +1,11 @@
-import { useTaskFlowStore } from '@/store/useTaskFlowStore'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Brand, NavigationLinks } from './Sidebar'
+import { WorkspaceProfile } from './WorkspaceProfile'
 
 export function MobileNavigation() {
-  const workspaceName = useTaskFlowStore((state) => state.data.settings.workspaceName)
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const { pathname } = useLocation()
@@ -57,7 +56,7 @@ export function MobileNavigation() {
           </div>
           <p className="mb-3 mt-8 px-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">Workspace</p>
           <NavigationLinks label="Mobile main navigation" onNavigate={() => setOpen(false)} />
-          <p className="mt-auto border-t px-3 pt-5 text-sm text-muted-foreground">{workspaceName} · Frontend demo</p>
+          <WorkspaceProfile onNavigate={() => setOpen(false)} />
         </div>
       </dialog>
     </div>

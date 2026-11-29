@@ -1,8 +1,8 @@
-import { useTaskFlowStore } from '@/store/useTaskFlowStore'
 import { Link, NavLink, useLocation } from 'react-router'
 import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/utils'
 import { navigationItems } from './navigation'
+import { WorkspaceProfile } from './WorkspaceProfile'
 
 export function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -43,16 +43,12 @@ export function NavigationLinks({ onNavigate, label = 'Main navigation' }: { onN
 }
 
 export function Sidebar() {
-  const workspaceName = useTaskFlowStore((state) => state.data.settings.workspaceName)
   return (
     <aside className="sticky top-0 hidden h-svh w-64 overflow-y-auto shrink-0 flex-col border-r bg-card px-5 py-6 lg:flex" aria-label="Workspace sidebar">
       <Brand />
       <p className="mb-3 mt-9 px-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">Workspace</p>
       <NavigationLinks />
-      <div className="mt-auto border-t px-3 pt-5">
-        <p className="text-sm font-medium">{workspaceName}</p>
-        <p className="mt-1 text-sm text-muted-foreground">Frontend demo</p>
-      </div>
+      <WorkspaceProfile />
     </aside>
   )
 }

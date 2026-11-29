@@ -15,7 +15,7 @@ TaskFlow brings project progress, Kanban boards, personal assignments and worksp
 - **My Tasks:** current-user assignments across active projects, combined filters and overdue indicators.
 - **Settings:** profile editing, workspace preferences, default task view, light/dark themes, JSON backup import/export and confirmed demo reset.
 - **Persistence:** validated, versioned localStorage data with recovery for corrupt snapshots and storage failures.
-- **Shared UI:** responsive navigation, reusable forms and dialogs, empty states, loading feedback and route-error recovery.
+- **Shared UI:** responsive navigation with a live workspace profile and settings shortcut, reusable forms and dialogs, empty states, loading feedback and route-error recovery.
 
 ## Tech stack
 
@@ -149,7 +149,7 @@ The static application shell includes description/share metadata and a matching 
 
 ## Quality and documentation
 
-Current local verification: **172 tests passed**, along with the TypeScript-checked production build and artifact checks.
+Current local verification: **174 tests passed**, along with the TypeScript-checked production build and artifact checks.
 
 Automated coverage includes domain CRUD, relationships, activity/progress, filtering, persistence recovery, forms, routes, chart output, drag sensors and deployment artifacts. See the [quality review](docs/quality-review.md) for evidence and the remaining native-browser checklist. Live browser verification covers direct routes, responsive layouts in both themes, project/task CRUD, Kanban pointer and keyboard moves, chart counts/tooltips, JSON backups and localStorage reloads. See the [live verification report](docs/live-verification.md) for exact coverage and remaining device/accessibility limits.
 
@@ -159,6 +159,7 @@ Automated coverage includes domain CRUD, relationships, activity/progress, filte
 - [Data models, Zustand and persistence](docs/data-and-state.md)
 - [Projects](docs/projects.md), [tasks](docs/tasks.md) and [Kanban](docs/kanban-dnd.md)
 - [Dashboard](docs/dashboard.md), [My Tasks](docs/my-tasks.md) and [Settings](docs/settings.md)
+- [Workspace profile and update workflow](docs/workspace-profile.md)
 - [Quality review and optimization](docs/quality-review.md)
 - [GitHub and Vercel deployment](docs/deployment.md)
 - [Git workflow and automatic commit/push policy](docs/git-workflow.md)
