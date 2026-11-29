@@ -1,0 +1,27 @@
+# TaskFlow planning documentation
+
+Status: live dashboard with Recharts graphics and quick actions, responsive layout, persistence, Projects, tasks, and Kanban are implemented. My Tasks is implemented with current-user assignments, filters and shared task actions. Settings is implemented with profile/preferences, JSON backups and confirmed reset.
+
+- [Complete development plan](taskflow-development-plan.md): requirements, architecture, eight Mermaid diagrams, data models, state management, routes, components, phases, and acceptance criteria.
+- [UI wireframes](taskflow-wireframes.md): desktop and mobile layouts, forms, and interaction states.
+- [Setup guide](setup.md): installed dependencies, configuration, actual folder structure, workflow, and verification limits.
+- [Layout and routing](layout-and-routing.md): current component hierarchy, navigation workflow, Mermaid diagrams, theme behavior, tests, and browser checklist.
+- [Data and state](data-and-state.md): models, relationships, demo data, Zustand actions/selectors, safe persistence, recovery, and tests.
+- [Projects](projects.md): live project pages, forms, archive/restore, deletion, progress, component/data-flow diagrams, and workflow tests.
+- [Tasks](tasks.md): task forms/actions, list/board, details, filters, activity/progress integration, lifecycle diagrams, and tests.
+- [Kanban drag and drop](kanban-dnd.md): installed integration, collision/keyboard fixes, component/event/data-flow diagrams, genuine sensor tests, and remaining browser checks.
+- [Dashboard](dashboard.md): active Recharts components, live panels/quick actions, calculations, diagrams, sizing/theme fixes, tests, and browser-verification limits.
+
+- [My Tasks](my-tasks.md): assignment scoping, reusable components, URL filters, sorting, workflows, diagrams, and tests.
+
+- [Settings](settings.md): profile/preferences, theme, validated JSON export/import, reset, diagrams, and tests.
+
+- [Application quality review](quality-review.md): findings, shared fixes, performance techniques, Mermaid workflows, regression tests, and browser limits.
+
+- [GitHub and Vercel deployment](deployment.md): publishing commands, SPA routing, metadata, build workflow diagrams, CI, release checks and environment limits.
+
+- [Git workflow](git-workflow.md): honest initial import groups, automatic commits/pushes, history preservation, and current connection/filesystem blockers.
+
+Configured stack: React, TypeScript, Vite, Tailwind CSS, shadcn/ui foundations, Zustand, and React Router.
+
+Mermaid blocks render in compatible Markdown viewers, including GitHub. Wireframes are intentionally plain text so they remain readable without additional tools.
