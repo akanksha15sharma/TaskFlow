@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTaskFlowStore } from '@/store/useTaskFlowStore'
 import { selectProjects } from '@/store/selectors'
-import { Button } from '@/components/ui/button'
+import { Button, buttonStyles } from '@/components/ui/button'
+import { Icon } from '@/components/ui/icon'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
 import { TaskFormDialog } from '@/features/tasks/TaskFormDialog'
@@ -20,6 +21,7 @@ export function ProjectPickerDialog({ projects, onClose, onChoose }: { projects:
 }
 
 type Editor = { kind: 'project' } | { kind: 'pick' } | { kind: 'task'; projectId: string }
+const quickActionClass = 'h-11 whitespace-nowrap'
 export function DashboardQuickActions() {
   const data = useTaskFlowStore((state) => state.data)
   const active = selectProjects(data)
@@ -28,9 +30,9 @@ export function DashboardQuickActions() {
   const taskProject = editor?.kind === 'task' ? active.find((p) => p.id === editor.projectId) : undefined
   return <>
     <div role="group" aria-label="Quick actions" className="flex flex-wrap items-center gap-2">
-      <Button variant="primary" onClick={() => setEditor({ kind: 'project' })}>New project</Button>
-      <Button disabled={!active.length} onClick={() => setEditor({ kind: 'pick' })}>New task</Button>
-      <Link className="text-link" to="/projects">Browse projects</Link>
+      <Button className={quickActionClass} variant="primary" onClick={() => setEditor({ kind: 'project' })}>New project</Button>
+      <Button className={quickActionClass} disabled={!active.length} onClick={() => setEditor({ kind: 'pick' })}>New task</Button>
+      <Link className={buttonStyles({ className: quickActionClass })} to="/projects"><Icon name="projects" className="shrink-0" />Browse projects</Link>
       {!active.length && <p className="w-full max-w-xs text-xs text-muted-foreground">Create or restore a project to add tasks.</p>}
     </div>
     {editor?.kind === 'project' && <ProjectFormDialog onClose={() => setEditor(null)} onSaved={(id) => { setEditor(null); navigate(`/projects/${encodeURIComponent(id)}`) }} />}
