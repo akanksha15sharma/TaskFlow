@@ -153,10 +153,11 @@ CI and Vercel run independently. Confirm a Ready deployment for the pushed revis
 
 ## Quality and documentation
 
-Current automated verification: **184 tests passed**, plus TypeScript, the production build and artifact checks. Historical sample data lives only in explicit test fixtures; production artifact checks reject known sample people, project IDs and obsolete demo labels.
+Current automated verification (1 December 2026): **194 tests passed**, plus TypeScript, the production build and artifact checks. Historical sample data lives only in explicit test fixtures; production artifact checks reject known sample people, project IDs and obsolete demo labels.
 
-Browser verification of the personal-workspace build covers setup/validation, empty pages in both themes at phone/tablet/desktop widths, creation through My Tasks, assignment defaults, Kanban moves, charts, backups, legacy preservation, storage failures and confirmed clearing. Details and limits are recorded in the [personal workspace guide](docs/personal-workspace.md). Physical-device and exhaustive cross-browser/accessibility audits remain separate.
+The latest completion review adds stale-import protection and clear/import locking; its mounted browser checks remain blocked by localhost restrictions. The earlier browser verification of the personal-workspace build covers setup/validation, empty pages in both themes at phone/tablet/desktop widths, creation through My Tasks, assignment defaults, Kanban moves, charts, backups, legacy preservation, storage failures and confirmed clearing. Details and limits are recorded in the [personal workspace guide](docs/personal-workspace.md). Physical-device and exhaustive cross-browser/accessibility audits remain separate.
 
+- [Final architecture, completion review and release blockers](docs/final-architecture.md)
 - [Documentation index](docs/README.md)
 - [Personal workspace, onboarding and compatibility](docs/personal-workspace.md)
 - [Data, state and persistence](docs/data-and-state.md)

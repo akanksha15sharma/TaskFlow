@@ -62,3 +62,6 @@ Backups, not automatic synchronization, transfer work between browsers and origi
 `npm run verify` passes 184 tests, TypeScript/build and production artifact checks. Settings regressions cover normalized profile edits, invalid mutation protection, default-view precedence, legacy backups, full export/import, format/reference rejection, clear semantics, quota/retry, invalid-data protection and the download adapter. Onboarding tests additionally verify old saved records are not rewritten on load and are never automatically discarded.
 
 Mounted Chrome checks on the current local production build passed actual setup and Settings saves, native backup download/import and cancellation, persisted profile/workspace state, legacy-profile rename/removal guards, corrupt-data protection, quota/retry and confirmed clearing. The [personal workspace guide](personal-workspace.md) records full scope and limits. Physical-device, screen-reader and exhaustive cross-browser testing remain separate.
+
+
+The [final completion review](final-architecture.md) records the current personal-workspace behavior and adds stale-read rejection and mutually exclusive import/clear confirmations. `prepareWorkspaceImport` validates a file without writing state; workspace changes during its asynchronous read require selecting the file again.

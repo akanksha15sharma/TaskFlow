@@ -94,7 +94,7 @@ export function TaskBoard({ projectId, onCreate, ...props }: ViewProps & { proje
           const tasks = props.tasks.filter((task) => task.status === status)
           return <StatusColumn key={status} status={status} count={tasks.length} disabled={props.readOnly}>
             <ul className="space-y-3">{tasks.map((task) => <DraggableTask key={task.id} task={task} props={props} projectId={projectId} />)}</ul>
-            {!tasks.length && <p className="py-4 text-sm text-muted-foreground">No matching tasks.</p>}
+            {!tasks.length && <p className="py-4 text-sm text-muted-foreground">No tasks in this column.</p>}
             {!props.readOnly && <Button className="mt-4 w-full" onClick={() => onCreate(status)} aria-label={`Add task in ${statusLabels[status]}`}>Add task</Button>}
           </StatusColumn>
         })}

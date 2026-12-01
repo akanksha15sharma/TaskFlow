@@ -1,26 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Workspace } from '@/types/models'
 import { useTaskFlowApi } from '@/store/useTaskFlowStore'
-import { MAX_BACKUP_BYTES, parseWorkspaceBackup } from '@/services/storage'
+import { prepareWorkspaceImport } from '@/services/workspaceImport'
 import type { Feedback } from '@/components/shared/FeedbackMessage'
 import { WorkspaceConfirmation } from './WorkspaceConfirmation'
 
-export function WorkspaceImport({ onFeedback }: { onFeedback: (feedback: Feedback) => void }) {
+export function WorkspaceImport({ onFeedback, disabled = false, onBusyChange }: { onFeedback: (feedback: Feedback) => void; disabled?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const store = useTaskFlowApi()
   const request = useRef(0)
   useEffect(() => () => { request.current += 1 }, [])
   const [reading, setReading] = useState(false)
   const [pending, setPending] = useState<Workspace | null>(null)
+  useEffect(() => { onBusyChange?.(reading || pending !== null) }, [reading, pending, onBusyChange])
+  useEffect(() => () => { onBusyChange?.(false) }, [onBusyChange])
   return <>
-    <div className="mt-5"><label htmlFor="workspace-import" className="field-label">Import JSON backup (maximum 5 MB)</label><input aria-busy={reading} id="workspace-import" className="field-input" type="file" accept=".json,application/json" disabled={reading || !!pending} onChange={async (event) => {
+    <div className="mt-5"><label htmlFor="workspace-import" className="field-label">Import JSON backup (maximum 5 MB)</label><input aria-busy={reading} id="workspace-import" className="field-input" type="file" accept=".json,application/json" disabled={disabled || reading || !!pending} onChange={async (event) => {
       const file = event.target.files?.[0]
       event.target.value = ''
       if (!file) return
       const token = ++request.current
       setReading(true)
       try {
-        if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup must be 5 MB or smaller.')
-        const workspace = parseWorkspaceBackup(await file.text())
+        const workspace = await prepareWorkspaceImport(file, () => store.getState().data)
         if (token === request.current) setPending(workspace)
       } catch (error) { if (token === request.current) onFeedback({ message: error instanceof Error ? error.message : 'Backup could not be read.', error: true }) }
       finally { if (token === request.current) setReading(false) }

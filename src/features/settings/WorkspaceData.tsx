@@ -10,6 +10,7 @@ import { WorkspaceImport } from './WorkspaceImport'
 export function WorkspaceData({ onFeedback }: { onFeedback: (feedback: Feedback) => void }) {
   const store = useTaskFlowApi()
   const [clearing, setClearing] = useState(false)
+  const [importBusy, setImportBusy] = useState(false)
   return <SettingsSection title="Workspace data">
     <p className="mb-4 text-sm text-muted-foreground">Your work is saved in this browser, without an online account or automatic device sync. Export a backup to keep a copy or move to another browser. Import replaces this workspace after validation and confirmation.</p>
     <div className="flex flex-wrap gap-3"><Button onClick={() => {
@@ -17,8 +18,8 @@ export function WorkspaceData({ onFeedback }: { onFeedback: (feedback: Feedback)
         downloadWorkspaceBackup(store.getState().data)
         onFeedback({ message: 'JSON backup download requested.' })
       } catch { onFeedback({ message: 'Backup download failed. Please try again.', error: true }) }
-    }}>Export JSON</Button><Button variant="danger" onClick={() => setClearing(true)}>Clear workspace</Button></div>
-    <WorkspaceImport onFeedback={onFeedback} />
+    }}>Export JSON</Button><Button variant="danger" disabled={importBusy} onClick={() => setClearing(true)}>Clear workspace</Button></div>
+    <WorkspaceImport onFeedback={onFeedback} disabled={clearing} onBusyChange={setImportBusy} />
     {clearing && <WorkspaceConfirmation workspace={null} onClose={() => setClearing(false)} onConfirm={() => {
       store.getState().clearWorkspace()
       const saved = store.getState().persistence.status === 'saved'
